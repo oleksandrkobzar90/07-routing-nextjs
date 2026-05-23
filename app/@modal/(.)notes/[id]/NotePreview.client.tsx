@@ -1,14 +1,36 @@
-import css from '@/components/NoteDetails/NoteDetails.module.css';
+'use client';
 import Modal from '@/components/Modal/Modal';
-import { Note } from '@/types/note';
+import css from '@/components/NoteDetails/NoteDetails.module.css';
+import btncss from '@/components/Modal/Modal.module.css';
+import { useParams, useRouter } from 'next/navigation';
+import { fetchNoteById } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 
-interface NotePreviewProps {
-  note: Note;
-}
+const NotePreview = () => {
+  const router = useRouter();
+  const close = () => router.back();
 
-const NotePreview = async ({ note }: NotePreviewProps) => {
+  const { id } = useParams<{ id: string }>();
+
+  const {
+    data: note,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ['note', id],
+    queryFn: () => fetchNoteById(id),
+    refetchOnMount: false,
+  });
+
+  if (isLoading) return <p>Loading, please wait...</p>;
+
+  if (error || !note) return <p>Something went wrong.</p>;
+
   return (
-    <Modal>
+    <Modal onClose={close}>
+      <button className={btncss.backBtn} onClick={close}>
+        Close
+      </button>
       <div className={css.container}>
         <div className={css.item}>
           <div className={css.header}>
